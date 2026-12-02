@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do astrocytes help store a memory?</title>
+<style>
+:root{
+  --bg:#0b1116; --panel:#141d26; --panel2:#17212b; --line:#243240; --line2:#32455a;
+  --ink:#e8eef4; --ink2:#9fb2c4; --ink3:#6f8599;
+  --astro:#2fb39a; --astro-d:#16806c; --neuron:#8b7cf6;
+  --glu:#f0892f; --dser:#ff5fa2; --ca:#39d98a; --cap:#d1495b;
+  --p1:#6ea8ff; --p2:#f0a33c; --p3:#36c99a; --p4:#a98cff; --p5:#ff7aa8;
+  --ok:#36c99a; --no:#ff6b6b;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ---------- header ---------- */
+header{padding:72px 0 44px;border-bottom:1px solid var(--line)}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:22px}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.15;font-weight:700;letter-spacing:-.02em;max-width:19ch}
+h1 em{font-style:normal;color:var(--astro)}
+.sub{margin-top:20px;max-width:62ch;color:var(--ink2);font-size:16px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.toc a{font:600 12.5px/1 var(--sans);color:var(--ink2);text-decoration:none;border:1px solid var(--line2);
+  border-radius:999px;padding:8px 14px;transition:.15s}
+.toc a:hover{color:var(--ink);border-color:var(--ink3);background:var(--panel)}
+
+/* ---------- question section ---------- */
+section.q{padding:64px 0;border-bottom:1px solid var(--line)}
+.qhead{display:flex;gap:18px;align-items:flex-start;margin-bottom:8px}
+.qnum{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font:700 16px/1 var(--mono);color:#0b1116}
+.qtitle{flex:1;min-width:0}
+.qtitle h2{font-size:clamp(21px,2.6vw,29px);line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.cite{margin-top:7px;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.lede{margin:18px 0 26px;max-width:72ch;color:var(--ink2)}
+
+.grid{display:grid;grid-template-columns:1.25fr .85fr;gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:13px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.stage-h b{font-size:13px;font-weight:600}
+.stage-h span{font:500 11.5px/1 var(--mono);color:var(--ink3)}
+.stage-b{padding:10px}
+.stage svg,.stage canvas{display:block;width:100%;height:auto}
+
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ctrl h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:14px}
+.opt{display:block;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;margin-bottom:9px;
+  cursor:pointer;transition:.15s;background:transparent}
+.opt:hover{border-color:var(--ink3)}
+.opt.on{background:rgba(255,255,255,.05)}
+.opt input{display:none}
+.opt b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+.opt span{display:block;font-size:12px;color:var(--ink3);line-height:1.45}
+.runrow{display:flex;gap:9px;margin-top:16px}
+button{font:600 13px/1 var(--sans);border-radius:9px;padding:11px 16px;cursor:pointer;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--ink);transition:.15s}
+button:hover{border-color:var(--ink3)}
+button.go{background:var(--ink);color:#0b1116;border-color:var(--ink);flex:1}
+button.go:hover{opacity:.88}
+button:disabled{opacity:.45;cursor:default}
+
+.verdict{margin-top:16px;border-left:3px solid var(--line2);padding:2px 0 2px 14px;font-size:13.5px;
+  color:var(--ink2);min-height:52px}
+.verdict b{color:var(--ink)}
+.rules{margin-top:12px;font-size:12.5px;color:var(--ink3)}
+.rules b{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink3)}
+
+/* ---------- results ---------- */
+.res{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+@media(max-width:900px){.res{grid-template-columns:1fr}}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px}
+.rcard h4{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.rcard p.n{font-size:11.5px;color:var(--ink3);margin-bottom:12px;line-height:1.45}
+.rcard canvas{display:block;width:100%;height:auto}
+.tag{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 7px;border-radius:4px;margin-left:7px;vertical-align:1px}
+.tag.m{background:rgba(54,201,154,.16);color:#6fe0b8}
+.tag.s{background:rgba(255,255,255,.07);color:var(--ink3)}
+
+/* ---------- verdict / refs ---------- */
+.final{padding:64px 0;border-bottom:1px solid var(--line)}
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+@media(max-width:900px){.tests{grid-template-columns:repeat(2,1fr)}}
+.test{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;opacity:.35;transition:.5s}
+.test.lit{opacity:1;border-color:var(--line2)}
+.test .k{font:700 22px/1 var(--mono);margin-bottom:9px}
+.test b{display:block;font-size:13.5px;margin-bottom:5px}
+.test span{font-size:11.5px;color:var(--ink3)}
+footer{padding:54px 0 80px;color:var(--ink3);font-size:13px}
+footer h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:16px}
+footer ol{margin-left:18px}
+footer li{margin-bottom:11px;line-height:1.55}
+footer li b{color:var(--ink2);font-weight:600}
+.note{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;max-width:76ch}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+  <p class="eyebrow">BIOL 3650 · Suyash SR Thapaliya</p>
+  <h1>Do astrocytes help store a memory, or only <em>support</em> the neurons that do?</h1>
+  <p class="sub">Five experiments, 2010 to 2025. Each one below is a question I had, and a simulation you can run to see how the paper answered it. Set the condition, press run, and watch what happens to the synapse, the circuit, or the mouse.</p>
+  <nav class="toc">
+    <a href="#q1">1 · Can one astrocyte change a synapse?</a>
+    <a href="#q2">2 · Can switching them on add memory?</a>
+    <a href="#q3">3 · Does it still matter weeks later?</a>
+    <a href="#q4">4 · Does it matter which astrocytes?</a>
+    <a href="#q5">5 · What is the group for?</a>
+    <a href="#verdict">The answer</a>
+  </nav>
+</div>
+</header>
+
+<section class="q" id="q1">
+<div class="wrap">
+  <div class="qhead">
+    <div class="qnum" style="background:var(--p1)">1</div>
+    <div class="qtitle">
+      <h2>Can one astrocyte change a synapse at all?</h2>
+      <p class="cite">Henneberger 2010 · Nature · rat hippocampal slice</p>
+    </div>
+  </div>
+  <p class="lede">Before anything about memory, the basic question. If you take a single astrocyte and switch it off &mdash; just that one cell &mdash; do the synapses it wraps still strengthen when you stimulate them?</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="stage-h"><b>One astrocyte and the synapse it holds</b><span id="s1stat">ready</span></div>
+      <div class="stage-b"><svg id="synSvg" viewBox="0 0 820 470" role="img" aria-label="Diagram of a tripartite synapse showing a presynaptic Schaffer collateral bouton, a CA1 dendritic spine, and an astrocyte whose process cradles the synapse and whose endfoot contacts a capillary.">
+        <defs>
+          <radialGradient id="caG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2bb673" stop-opacity=".55"/>
+            <stop offset="60%" stop-color="#2bb673" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#2bb673" stop-opacity="0"/>
+          </radialGradient>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#111418"/>
+          </marker>
+        </defs>
+
+        <!-- astrocyte territory -->
+        <path d="M165,295 C120,300 92,268 96,232 C100,196 132,172 170,178 C212,166 252,188 258,226 C276,256 262,300 228,312 C212,344 170,350 150,330 C122,330 110,312 118,296 Z"
+              fill="#2fb39a" opacity=".07"/>
+
+        <!-- capillary -->
+        <path d="M14,452 C90,440 170,420 268,392" fill="none" stroke="#a63a4a" stroke-width="32" stroke-linecap="round" opacity=".85"/>
+        <path d="M14,452 C90,440 170,420 268,392" fill="none" stroke="#f3c9ce" stroke-width="22" stroke-linecap="round"/>
+        <g fill="#d1495b">
+          <ellipse cx="62" cy="441" rx="11" ry="7" transform="rotate(-9 62 441)"/>
+          <ellipse cx="128" cy="427" rx="11" ry="7" transform="rotate(-13 128 427)"/>
+          <ellipse cx="196" cy="410" rx="11" ry="7" transform="rotate(-16 196 410)"/>
+        </g>
+        <text x="20" y="412" font-family="Helvetica,Arial" font-size="10.5" fill="#8a3a46" font-style="italic">capillary</text>
+
+        <!-- astrocyte processes -->
+        <g stroke="#16806c" fill="none" stroke-linecap="round">
+          <g stroke-width="5.5">
+            <path d="M152,278 C128,258 112,240 104,220"/>
+            <path d="M163,270 C160,244 162,224 166,206"/>
+            <path d="M142,292 C116,292 98,288 80,282"/>
+            <path d="M148,316 C126,330 108,344 94,356"/>
+            <path d="M168,326 C168,350 164,372 158,390"/>
+            <path d="M190,318 C212,334 228,350 240,366"/>
+            <path d="M200,300 C224,300 242,300 258,298"/>
+          </g>
+          <g stroke-width="2.4">
+            <path d="M104,220 C96,208 86,200 74,196"/><path d="M104,220 C104,206 108,196 114,186"/>
+            <path d="M166,206 C158,194 150,186 140,180"/><path d="M166,206 C176,196 186,190 196,186"/>
+            <path d="M80,282 C68,276 58,274 46,274"/><path d="M80,282 C70,290 62,296 52,300"/>
+            <path d="M94,356 C84,364 76,372 70,382"/><path d="M94,356 C92,368 90,378 88,388"/>
+            <path d="M240,366 C250,374 258,382 264,392"/><path d="M240,366 C246,356 254,350 262,346"/>
+            <path d="M258,298 C270,292 280,288 292,286"/><path d="M258,298 C268,306 276,312 286,316"/>
+          </g>
+          <g stroke-width="1.2" opacity=".8">
+            <path d="M74,196 C68,190 62,186 56,184"/><path d="M114,186 C116,180 120,174 124,170"/>
+            <path d="M196,186 C204,180 210,176 218,174"/><path d="M46,274 C40,270 34,268 28,268"/>
+            <path d="M292,286 C300,282 306,280 312,278"/><path d="M70,382 C64,388 60,394 56,400"/>
+          </g>
+        </g>
+
+        <!-- endfoot on capillary -->
+        <path d="M158,390 C150,402 140,410 126,414 C112,418 104,428 108,438 C112,448 126,450 138,444 C154,436 170,424 176,410 C180,400 172,390 158,390 Z"
+              fill="#d8f2ec" stroke="#16806c" stroke-width="2"/>
+        <text x="186" y="440" font-family="Helvetica,Arial" font-size="10.5" fill="#0f5e4f">endfoot</text>
+
+        <!-- perisynaptic astrocytic process (PAP) stalk -->
+        <path d="M196,290 C262,282 330,266 392,246 C418,238 434,232 446,226"
+              fill="none" stroke="#16806c" stroke-width="6" stroke-linecap="round"/>
+        <!-- PAP cradle -->
+        <path id="pap" d="M456,150 C424,154 406,172 406,200 C406,232 424,252 456,258 L456,244 C432,240 420,226 420,202 C420,180 434,166 456,164 Z"
+              fill="#d8f2ec" stroke="#16806c" stroke-width="2"/>
+        <path id="pap2" transform="translate(-14,-4)" d="M520,196 C538,198 546,210 544,222 C542,236 530,244 516,242 L516,230 C524,230 530,226 530,218 C530,210 524,206 518,206 Z"
+              fill="#d8f2ec" stroke="#16806c" stroke-width="2"/>
+
+        <!-- astrocyte soma -->
+        <path d="M165,269 C178,270 186,278 192,288 C200,290 206,298 203,308 C206,318 199,327 189,327 C182,334 170,334 163,328 C152,331 143,324 144,314 C136,308 136,296 144,290 C148,278 155,270 165,269 Z"
+              fill="#d8f2ec" stroke="#16806c" stroke-width="2.2"/>
+        <circle id="caGlow" cx="170" cy="298" r="62" fill="url(#caG)" opacity="0"/>
+        <!-- ER -->
+        <path d="M150,308 C158,300 166,310 176,302 C184,296 190,304 196,300" fill="none" stroke="#8a6fd0" stroke-width="1.6" opacity=".85"/>
+        <!-- glycogen granules -->
+        <g id="glyco" fill="#c89a22"><circle cx="152" cy="286" r="2.4"/><circle cx="158" cy="282" r="2.4"/><circle cx="147" cy="281" r="2.4"/><circle cx="153" cy="277" r="2.4"/></g>
+        <!-- nucleus (c-Fos reporter) -->
+        <circle id="astroNuc" cx="170" cy="300" r="11" fill="#eef5f3" stroke="#16806c" stroke-width="1.8"/>
+        <text x="96" y="348" font-family="Helvetica,Arial" font-size="11" font-weight="bold" fill="#0f5e4f">astrocyte</text>
+
+        <!-- neighbouring astrocytes (sparse ensemble context) -->
+        <g opacity=".5">
+          <g transform="translate(264,-50) scale(.40)">
+            <path d="M165,269 C178,270 186,278 192,288 C200,290 206,298 203,308 C206,318 199,327 189,327 C182,334 170,334 163,328 C152,331 143,324 144,314 C136,308 136,296 144,290 C148,278 155,270 165,269 Z" fill="#d8f2ec" stroke="#16806c" stroke-width="4"/>
+            <circle id="nucB" cx="170" cy="300" r="11" fill="#eef5f3" stroke="#16806c" stroke-width="4"/>
+            <g stroke="#16806c" stroke-width="9" fill="none" stroke-linecap="round">
+              <path d="M152,278 C128,258 112,240 104,220"/><path d="M190,318 C212,334 228,350 240,366"/><path d="M200,300 C232,300 248,300 262,298"/><path d="M142,292 C116,292 98,288 80,282"/>
+            </g>
+          </g>
+          <g transform="translate(54,-10) scale(.40)">
+            <path d="M165,269 C178,270 186,278 192,288 C200,290 206,298 203,308 C206,318 199,327 189,327 C182,334 170,334 163,328 C152,331 143,324 144,314 C136,308 136,296 144,290 C148,278 155,270 165,269 Z" fill="#d8f2ec" stroke="#16806c" stroke-width="4"/>
+            <circle id="nucC" cx="170" cy="300" r="11" fill="#eef5f3" stroke="#16806c" stroke-width="4"/>
+            <g stroke="#16806c" stroke-width="9" fill="none" stroke-linecap="round">
+              <path d="M163,270 C160,244 162,224 166,206"/><path d="M148,316 C126,330 108,344 94,356"/><path d="M200,300 C232,300 248,300 262,298"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- axon + bouton -->
+        <path d="M812,62 C726,86 626,116 528,152" fill="none" stroke="#5a49cc" stroke-width="15" stroke-linecap="round" opacity=".55"/>
+        <path d="M812,62 C726,86 626,116 528,152" fill="none" stroke="#e4e0fc" stroke-width="7" stroke-linecap="round"/>
+        <text x="664" y="86" font-family="Helvetica,Arial" font-size="10.5" fill="#3a2e9e" font-style="italic">Schaffer collateral (from CA3)</text>
+        <ellipse cx="470" cy="180" rx="50" ry="38" fill="#e4e0fc" stroke="#4f3fc4" stroke-width="2.2"/>
+        <!-- mitochondrion -->
+        <g><ellipse cx="438" cy="160" rx="15" ry="8" fill="#cfc8f7" stroke="#4f3fc4" stroke-width="1.3"/>
+           <path d="M428,160 h20 M432,156 h12 M432,164 h12" stroke="#4f3fc4" stroke-width="1" fill="none"/></g>
+        <!-- vesicle pool -->
+        <g id="vesicles" fill="#f6f4ff" stroke="#f0892f" stroke-width="1.6">
+          <circle cx="452" cy="186" r="6"/><circle cx="470" cy="190" r="6"/><circle cx="488" cy="186" r="6"/>
+          <circle cx="461" cy="172" r="6"/><circle cx="479" cy="172" r="6"/><circle cx="443" cy="170" r="6"/>
+          <circle cx="497" cy="172" r="6"/><circle cx="470" cy="158" r="6"/>
+        </g>
+        <!-- active zone + docked vesicles -->
+        <path d="M434,212 C448,216 492,216 506,212" fill="none" stroke="#2a2340" stroke-width="5" stroke-linecap="round"/>
+        <g id="docked" fill="#f6f4ff" stroke="#f0892f" stroke-width="1.6">
+          <circle cx="452" cy="204" r="6"/><circle cx="488" cy="204" r="6"/>
+        </g>
+        <text x="528" y="176" font-family="Helvetica,Arial" font-size="11" font-weight="bold" fill="#3a2e9e">presynaptic bouton</text>
+        <text x="528" y="190" font-family="Helvetica,Arial" font-size="10" fill="#6b7480">glutamate vesicles, active zone</text>
+
+        <!-- cleft label -->
+        <line x1="396" y1="222" x2="414" y2="222" stroke="#111418" stroke-width="1"/>
+        <text x="330" y="226" font-family="Helvetica,Arial" font-size="10.5" fill="#111418">cleft</text>
+
+        <!-- spine + dendrite -->
+        <path d="M322,336 C420,322 580,318 790,328" fill="none" stroke="#5a49cc" stroke-width="36" stroke-linecap="round" opacity=".5"/>
+        <path d="M322,336 C420,322 580,318 790,328" fill="none" stroke="#e9e5fd" stroke-width="28" stroke-linecap="round"/>
+        <rect x="461" y="286" width="18" height="30" rx="6" fill="#e9e5fd" stroke="#5a49cc" stroke-width="2"/>
+        <circle cx="470" cy="264" r="33" fill="#e9e5fd" stroke="#5a49cc" stroke-width="2.2"/>
+        <path d="M440,244 A33,33 0 0,1 500,244" fill="none" stroke="#2a2340" stroke-width="6" stroke-linecap="round"/>
+        <!-- receptors in PSD -->
+        <g id="psdRec">
+          <rect x="446" y="232" width="9" height="13" rx="2.5" fill="#f0892f" stroke="#8a4a10" stroke-width="1"/>
+          <rect x="466" y="229" width="9" height="16" rx="2.5" fill="#39a0d9" stroke="#14557a" stroke-width="1"/>
+          <rect x="486" y="232" width="9" height="13" rx="2.5" fill="#f0892f" stroke="#8a4a10" stroke-width="1"/>
+        </g>
+        <text x="520" y="268" font-family="Helvetica,Arial" font-size="11" font-weight="bold" fill="#3a2e9e">CA1 dendritic spine</text>
+        <text x="520" y="282" font-family="Helvetica,Arial" font-size="10" fill="#6b7480">AMPA (orange) &amp; NMDA (blue) receptors</text>
+        <text x="624" y="356" font-family="Helvetica,Arial" font-size="10.5" fill="#3a2e9e" font-style="italic">CA1 pyramidal dendrite</text>
+
+        <!-- PAP label -->
+        <line x1="376" y1="186" x2="408" y2="196" stroke="#111418" stroke-width="1" marker-end="url(#ar)"/>
+        <text x="258" y="178" font-family="Helvetica,Arial" font-size="10.5" fill="#0f5e4f">perisynaptic</text>
+        <text x="258" y="190" font-family="Helvetica,Arial" font-size="10.5" fill="#0f5e4f">astrocytic process</text>
+
+        <!-- particles layer -->
+        <g id="particles"></g>
+
+        <!-- legend -->
+        <g transform="translate(600,392)" font-family="Helvetica,Arial" font-size="10" fill="#111418">
+          <rect x="-8" y="-14" width="216" height="70" rx="6" fill="#ffffff" stroke="#d8dce1"/>
+          <circle cx="4" cy="0" r="5" fill="#f0892f"/><text x="16" y="3.5">glutamate</text>
+          <g transform="translate(4,18)"><path d="M0,-5 L5,0 L0,5 L-5,0 Z" fill="#e0519a"/></g><text x="16" y="21.5">D-serine</text>
+          <circle cx="118" cy="0" r="5" fill="#2bb673"/><text x="130" y="3.5">Ca&#178;&#8314;</text>
+          <rect x="113" y="13" width="10" height="10" rx="2" fill="#39a0d9"/><text x="130" y="21.5">NMDAR</text>
+          <rect x="113" y="31" width="10" height="10" rx="2" fill="#f0892f"/><text x="130" y="39.5">AMPAR</text>
+        </g>
+      </svg></div>
+    </div>
+
+    <div class="ctrl">
+      <h3>Set the astrocyte</h3>
+      <label class="opt on" data-g="g1" data-v="normal"><input type="radio" name="g1" checked>
+        <b>Leave it alone</b><span>Patched, but filled with normal solution. Calcium free to rise.</span></label>
+      <label class="opt" data-g="g1" data-v="clamp"><input type="radio" name="g1">
+        <b>Hold its calcium flat</b><span>Calcium buffered inside this one cell. It can no longer respond.</span></label>
+      <label class="opt" data-g="g1" data-v="rescue"><input type="radio" name="g1">
+        <b>Clamp it, then add D-serine</b><span>Calcium still held flat, but D-serine supplied from the bath.</span></label>
+      <div class="runrow">
+        <button class="go" id="s1run">Stimulate &amp; record 30 min</button>
+        <button id="s1rst">Reset</button>
+      </div>
+      <div class="verdict" id="s1v">Press run. A train of stimuli arrives at time zero; the trace records how strongly the synapse responds for the next half hour.</div>
+      <div class="rules" id="s1r"></div>
+    </div>
+  </div>
+
+  <div class="res">
+    <div class="rcard">
+      <h4>Synaptic strength over time <span class="tag m">measured</span></h4>
+      <p class="n">Response size relative to baseline. The arrow marks the stimulus. Henneberger 2010, Fig. 1c&ndash;e.</p>
+      <canvas id="c1trace" width="520" height="300"></canvas>
+    </div>
+    <div class="rcard">
+      <h4>Where it ends up <span class="tag m">measured</span></h4>
+      <p class="n">Average over the last 5 minutes, the number the paper reports. Fig. 1f.</p>
+      <canvas id="c1bar" width="520" height="300"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="q" id="q2">
+<div class="wrap">
+  <div class="qhead">
+    <div class="qnum" style="background:var(--p2)">2</div>
+    <div class="qtitle">
+      <h2>Can switching astrocytes on actually add memory?</h2>
+      <p class="cite">Adamsky 2018 · Cell · mouse CA1</p>
+    </div>
+  </div>
+  <p class="lede">Paper 1 showed astrocytes are needed. This asks the opposite: drive them deliberately, with no extra stimulation of the neurons, and see whether the mouse remembers better. The same drug is given at two different moments &mdash; that turns out to be the whole result.</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="stage-h"><b>One shock, then a test 24 hours later</b><span id="s2stat">ready</span></div>
+      <div class="stage-b"><canvas id="c2stage" width="820" height="340"></canvas></div>
+    </div>
+
+    <div class="ctrl">
+      <h3>When do you give the drug?</h3>
+      <label class="opt on" data-g="g2" data-v="none"><input type="radio" name="g2" checked>
+        <b>Never &mdash; saline only</b><span>The control. Astrocytes do whatever they normally do.</span></label>
+      <label class="opt" data-g="g2" data-v="learn"><input type="radio" name="g2">
+        <b>While the mouse is learning</b><span>Astrocytes switched on during the shock.</span></label>
+      <label class="opt" data-g="g2" data-v="recall"><input type="radio" name="g2">
+        <b>While the mouse is remembering</b><span>Same drug, same dose &mdash; given at the test instead.</span></label>
+      <div class="runrow">
+        <button class="go" id="s2run">Run the experiment</button>
+        <button id="s2rst">Reset</button>
+      </div>
+      <div class="verdict" id="s2v">Press run. The mouse goes in the box, gets one shock, waits a day, and goes back in. Freezing is how we read what it remembers.</div>
+      <div class="rules" id="s2r"></div>
+    </div>
+  </div>
+
+  <div class="res">
+    <div class="rcard">
+      <h4>Freezing in the training box <span class="tag m">measured</span></h4>
+      <p class="n">Minutes after training, and again 24 hours later. Adamsky 2018, Figs. 4E and 4H.</p>
+      <canvas id="c2bar" width="520" height="300"></canvas>
+    </div>
+    <div class="rcard">
+      <h4>What the memory does over time <span class="tag s">projected</span></h4>
+      <p class="n">Where each condition sits across the following weeks. Day&nbsp;1 is measured; the rest of the curve is this model, not published data.</p>
+      <canvas id="c2curve" width="520" height="300"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="q" id="q3">
+<div class="wrap">
+  <div class="qhead">
+    <div class="qnum" style="background:var(--p3)">3</div>
+    <div class="qtitle">
+      <h2>Does a change during learning still matter weeks later?</h2>
+      <p class="cite">Kol 2020 · Nature Neuroscience · CA1 to anterior cingulate cortex</p>
+    </div>
+  </div>
+  <p class="lede">Here the astrocytes are turned <b>down</b>, and only during learning &mdash; the drug has worn off within the hour. Then the same mouse is tested the next day, three weeks later, and again at nine weeks. Watch the day&nbsp;1 result carefully: it is the reason this effect was nearly missed.</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="stage-h"><b>Two routes out of the hippocampus</b><span id="s3stat">ready</span></div>
+      <div class="stage-b"><canvas id="c3stage" width="820" height="430"></canvas></div>
+    </div>
+
+    <div class="ctrl">
+      <h3>Astrocytes during learning</h3>
+      <label class="opt on" data-g="g3" data-v="normal"><input type="radio" name="g3" checked>
+        <b>Working normally</b><span>Saline. The hippocampus talks to cortex as usual.</span></label>
+      <label class="opt" data-g="g3" data-v="gi"><input type="radio" name="g3">
+        <b>Turned down</b><span>Gi switched on in CA1 astrocytes, during the shock only.</span></label>
+      <div class="runrow">
+        <button class="go" id="s3run">Learn, then test at 1, 21 and 66 days</button>
+        <button id="s3rst">Reset</button>
+      </div>
+      <div class="verdict" id="s3v">Press run. The animation shows which neurons downstream of CA1 switch on while the mouse learns &mdash; the route to cortex, and the route to accumbens.</div>
+      <div class="rules" id="s3r"></div>
+    </div>
+  </div>
+
+  <div class="res">
+    <div class="rcard">
+      <h4>The memory across nine weeks <span class="tag m">measured</span></h4>
+      <p class="n">Freezing at each test. Points are the published values; the line between them is drawn by this model. Kol 2020, Fig. 1h&ndash;i.</p>
+      <canvas id="c3curve" width="520" height="300"></canvas>
+    </div>
+    <div class="rcard">
+      <h4>Which route was recruited <span class="tag m">measured</span></h4>
+      <p class="n">Share of each pathway's neurons that switched on during learning. Fig. 4f and 4n.</p>
+      <canvas id="c3bar" width="520" height="300"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="q" id="q4">
+<div class="wrap">
+  <div class="qhead">
+    <div class="qnum" style="background:var(--p4)">4</div>
+    <div class="qtitle">
+      <h2>Does it matter <i>which</i> astrocytes you switch on?</h2>
+      <p class="cite">Williamson 2025 · Nature · mouse hippocampus</p>
+    </div>
+  </div>
+  <p class="lede">Everything so far switched every astrocyte in the area. This marks only the ones that were active while the mouse learned, waits three days, then switches that set back on &mdash; in a box where nothing has ever happened. The control is the important part: do the same thing to a group picked at random.</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="stage-h"><b>Mark, wait, reactivate in the safe box</b><span id="s4stat">ready</span></div>
+      <div class="stage-b"><canvas id="c4stage" width="820" height="300"></canvas></div>
+    </div>
+
+    <div class="ctrl">
+      <h3>Which astrocytes carry the switch?</h3>
+      <label class="opt on" data-g="g4" data-v="tagged"><input type="radio" name="g4" checked>
+        <b>The ones active while learning</b><span>Marked during the shock, three days earlier.</span></label>
+      <label class="opt" data-g="g4" data-v="random"><input type="radio" name="g4">
+        <b>A group picked at random</b><span>Same number of cells, no connection to the learning.</span></label>
+      <label class="opt" data-g="g4" data-v="nodrug"><input type="radio" name="g4">
+        <b>Marked, but never switched on</b><span>Saline instead of the drug.</span></label>
+      <div class="runrow">
+        <button class="go" id="s4run">Put the mouse in the safe box</button>
+        <button id="s4rst">Reset</button>
+      </div>
+      <div class="verdict" id="s4v">Press run. Box B is a different room &mdash; different floor, different smell, no shock has ever happened here. If the mouse freezes, something brought the other memory back.</div>
+      <div class="rules" id="s4r"></div>
+    </div>
+  </div>
+
+  <div class="res">
+    <div class="rcard">
+      <h4>Freezing in the safe box <span class="tag m">measured</span></h4>
+      <p class="n">Day 3, box B. All four groups from the paper. Williamson 2025, Figs. 4b and 4f.</p>
+      <canvas id="c4bar" width="520" height="300"></canvas>
+    </div>
+    <div class="rcard">
+      <h4>Which cells are firing <span class="tag s">illustrative</span></h4>
+      <p class="n">Each square is an astrocyte. Filled means active right now. A drawing of the idea, not data.</p>
+      <canvas id="c4grid" width="520" height="300"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="q" id="q5">
+<div class="wrap">
+  <div class="qhead">
+    <div class="qnum" style="background:var(--p5)">5</div>
+    <div class="qtitle">
+      <h2>So what is that group of astrocytes <i>for</i>?</h2>
+      <p class="cite">Dewa 2025 · Nature · mouse amygdala</p>
+    </div>
+  </div>
+  <p class="lede">The last question. These cells are recruited and they can trigger recall &mdash; but what job are they doing? This experiment tests each mouse twice, and the difference between the first and second test is where the answer is.</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="stage-h"><b>Remember once, then remember again</b><span id="s5stat">ready</span></div>
+      <div class="stage-b"><canvas id="c5stage" width="820" height="316"></canvas></div>
+    </div>
+
+    <div class="ctrl">
+      <h3>Do something to the recall group</h3>
+      <label class="opt on" data-g="g5" data-v="normal"><input type="radio" name="g5" checked>
+        <b>Leave them alone</b><span>The control. Both tests should look the same.</span></label>
+      <label class="opt" data-g="g5" data-v="break"><input type="radio" name="g5">
+        <b>Break their signalling</b><span>Gq suppressed in the astrocytes marked at the first recall.</span></label>
+      <label class="opt" data-g="g5" data-v="boost"><input type="radio" name="g5">
+        <b>Give them extra receptors</b><span>More &beta;1 across amygdala astrocytes, before strong training.</span></label>
+      <div class="runrow">
+        <button class="go" id="s5run">Test twice, then check the safe box</button>
+        <button id="s5rst">Reset</button>
+      </div>
+      <div class="verdict" id="s5v">Press run. The mouse is tested in the training box twice, then placed in a safe box it has no reason to fear.</div>
+      <div class="rules" id="s5r"></div>
+    </div>
+  </div>
+
+  <div class="res">
+    <div class="rcard">
+      <h4>First recall, then second <span class="tag m">measured</span></h4>
+      <p class="n">Each line is one mouse, tested twice. Dewa 2025, Fig. 5c.</p>
+      <canvas id="c5pair" width="520" height="300"></canvas>
+    </div>
+    <div class="rcard">
+      <h4>Strength against precision <span class="tag m">measured</span></h4>
+      <p class="n">How much fear is kept, and how much of it leaks into the safe box. Fig. 5l.</p>
+      <canvas id="c5sp" width="520" height="300"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="final" id="verdict">
+<div class="wrap">
+  <p class="eyebrow">Putting the five together</p>
+  <h2 style="font-size:clamp(22px,3vw,32px);line-height:1.25;font-weight:700;max-width:24ch">Four tests, and a small group of astrocytes passes all of them.</h2>
+  <p class="lede" style="margin-top:18px">Before the field will say a set of cells is part of a memory, it asks four things. These are the same four questions that were used on neurons. Run the five simulations above and they light up one at a time.</p>
+  <div class="tests" id="tests">
+    <div class="test" data-k="t1"><div class="k" style="color:var(--p4)">1</div><b>Picked out by one experience</b><span>Williamson &middot; Dewa</span></div>
+    <div class="test" data-k="t2"><div class="k" style="color:var(--p3)">2</div><b>Still needed weeks later</b><span>Kol</span></div>
+    <div class="test" data-k="t3"><div class="k" style="color:var(--p4)">3</div><b>Can bring the memory back alone</b><span>Williamson</span></div>
+    <div class="test" data-k="t4"><div class="k" style="color:var(--p5)">4</div><b>Shapes it afterwards</b><span>Dewa</span></div>
+  </div>
+  <p style="max-width:72ch;color:var(--ink2)">What this does <b>not</b> show is that the memory is kept inside astrocytes. Reaching a memory through a cell is not the same as the memory being filed there. And every result here comes from a frightened mouse &mdash; whether an ordinary memory works the same way has not been tested.</p>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+  <h3>The five papers</h3>
+  <ol>
+    <li><b>Henneberger C, Papouin T, Oliet SHR, Rusakov DA (2010)</b> Long-term potentiation depends on release of D-serine from astrocytes. <i>Nature</i> 463:232&ndash;236.</li>
+    <li><b>Adamsky A, Kol A, Kreisel T, Doron A, Ozeri-Engelhard N, Melcer T, Refaeli R, Horn H, Regev L, Groysman M, London M, Goshen I (2018)</b> Astrocytic activation generates de novo neuronal potentiation and memory enhancement. <i>Cell</i> 174:59&ndash;71.e14.</li>
+    <li><b>Kol A, Adamsky A, Groysman M, Kreisel T, London M, Goshen I (2020)</b> Astrocytes contribute to remote memory formation by modulating hippocampal&ndash;cortical communication during learning. <i>Nature Neuroscience</i> 23:1229&ndash;1239.</li>
+    <li><b>Williamson MR, Kwon W, Woo J, Ko Y, Maleki E, Yu K, Murali S, Sardar D, Deneen B (2025)</b> Learning-associated astrocyte ensembles regulate memory recall. <i>Nature</i> 637:478&ndash;486.</li>
+    <li><b>Dewa K, Kaseda K, Kuwahara A, Kubotera H, Yamasaki A, Awata N, Komori A, et al. (2025)</b> The astrocytic ensemble acts as a multiday trace to stabilize memory. <i>Nature</i> 648:146&ndash;156.</li>
+  </ol>
+  <p class="note"><b>About the numbers.</b> Values marked <span class="tag m">measured</span> are read from the published figures listed above. Values marked <span class="tag s">projected</span> or <span class="tag s">illustrative</span> come from a simple rule-based model written for this page to show the shape of the effect between measured time points. They are not data and should not be cited as such.</p>
+</div>
+</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var NS="http://www.w3.org/2000/svg";
+var INK="#e8eef4",INK2="#9fb2c4",INK3="#6f8599",LINE="#2a3a4a",PANEL="#141d26";
+var P=["#6ea8ff","#f0a33c","#36c99a","#a98cff","#ff7aa8"];
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    if(typeof r==="number")r=[r,r,r,r]; if(!r.length)r=[0,0,0,0];
+    var a=r[0],b=r[1]===undefined?a:r[1],c=r[2]===undefined?a:r[2],d=r[3]===undefined?b:r[3];
+    this.moveTo(x+a,y); this.lineTo(x+w-b,y); this.quadraticCurveTo(x+w,y,x+w,y+b);
+    this.lineTo(x+w,y+h-c); this.quadraticCurveTo(x+w,y+h,x+w-c,y+h);
+    this.lineTo(x+d,y+h); this.quadraticCurveTo(x,y+h,x,y+h-d);
+    this.lineTo(x,y+a); this.quadraticCurveTo(x,y,x+a,y); return this;};
+}
+function lerp(a,b,t){return a+(b-a)*t}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+
+/* ---------- canvas ---------- */
+function cv(id){
+  var c=$(id); if(!c) return null;
+  var w=c.width,h=c.height,d=Math.min(2,window.devicePixelRatio||1);
+  if(c.dataset.hi!=="1"){c.width=w*d;c.height=h*d;c.style.height="auto";c.dataset.hi="1";c.dataset.w=w;c.dataset.h=h;}
+  var g=c.getContext("2d"); g.setTransform(d,0,0,d,0,0);
+  g.clearRect(0,0,+c.dataset.w,+c.dataset.h);
+  g.W=+c.dataset.w; g.H=+c.dataset.h;
+  return g;
+}
+function txt(g,s,x,y,size,col,align,weight){
+  g.font=(weight||400)+" "+(size||11)+"px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+  g.fillStyle=col||INK2; g.textAlign=align||"left"; g.textBaseline="middle"; g.fillText(s,x,y);
+}
+function frame(g,box,ymin,ymax,yticks,ylab){
+  g.strokeStyle=LINE; g.lineWidth=1;
+  for(var i=0;i<yticks.length;i++){
+    var v=yticks[i], y=box.y+box.h-(v-ymin)/(ymax-ymin)*box.h;
+    g.beginPath(); g.moveTo(box.x,y+.5); g.lineTo(box.x+box.w,y+.5); g.stroke();
+    txt(g,String(v),box.x-8,y,10.5,INK3,"right");
+  }
+  if(ylab){g.save();g.translate(14,box.y+box.h/2);g.rotate(-Math.PI/2);txt(g,ylab,0,0,10.5,INK3,"center",600);g.restore();}
+}
+function Y(box,v,ymin,ymax){return box.y+box.h-(clamp(v,ymin,ymax)-ymin)/(ymax-ymin)*box.h}
+
+/* bars: data [{l:[lines],v,c,star,ghost}] */
+function bars(g,box,data,ymin,ymax,yticks,ylab,unit){
+  frame(g,box,ymin,ymax,yticks,ylab);
+  var n=data.length,slot=box.w/n,bw=Math.min(56,slot*.6);
+  for(var i=0;i<n;i++){
+    var d=data[i],cx=box.x+slot*(i+.5),y=Y(box,d.v,ymin,ymax),y0=Y(box,ymin,ymin,ymax);
+    g.globalAlpha=d.ghost?.45:1;
+    g.fillStyle=d.c; g.beginPath();
+    var r=4,x0=cx-bw/2,hh=Math.max(1,y0-y);
+    g.moveTo(x0,y0); g.lineTo(x0,y+r); g.quadraticCurveTo(x0,y,x0+r,y);
+    g.lineTo(x0+bw-r,y); g.quadraticCurveTo(x0+bw,y,x0+bw,y+r); g.lineTo(x0+bw,y0); g.closePath(); g.fill();
+    g.globalAlpha=1;
+    if(d.star){txt(g,d.star,cx,y-13,13,INK,"center",700);}
+    txt(g,(Math.round(d.v*100)/100)+(unit||""),cx,y-(d.star?27:13),10.5,d.ghost?INK3:INK,"center",600);
+    var ls=d.l||[];
+    for(var k=0;k<ls.length;k++) txt(g,ls[k],cx,box.y+box.h+13+k*12,10,INK3,"center");
+  }
+}
+/* line series: [{pts:[[x,y]],c,dash,dots}] */
+function lines(g,box,series,xmin,xmax,ymin,ymax,yticks,xticks,ylab,xlab){
+  frame(g,box,ymin,ymax,yticks,ylab);
+  var X=function(v){return box.x+(clamp(v,xmin,xmax)-xmin)/(xmax-xmin)*box.w};
+  for(var i=0;i<xticks.length;i++){
+    txt(g,String(xticks[i].l!==undefined?xticks[i].l:xticks[i]),X(xticks[i].v!==undefined?xticks[i].v:xticks[i]),box.y+box.h+14,10.5,INK3,"center");
+  }
+  if(xlab) txt(g,xlab,box.x+box.w/2,box.y+box.h+33,10.5,INK3,"center",600);
+  for(var s=0;s<series.length;s++){
+    var se=series[s],p=se.pts; if(!p.length)continue;
+    g.strokeStyle=se.c; g.lineWidth=se.w||2.2; g.setLineDash(se.dash||[]);
+    g.beginPath();
+    for(var j=0;j<p.length;j++){var xx=X(p[j][0]),yy=Y(box,p[j][1],ymin,ymax); j?g.lineTo(xx,yy):g.moveTo(xx,yy);}
+    g.stroke(); g.setLineDash([]);
+    if(se.dots) for(var j2=0;j2<se.dots.length;j2++){
+      var dx=X(se.dots[j2][0]),dy=Y(box,se.dots[j2][1],ymin,ymax);
+      g.fillStyle=PANEL; g.beginPath(); g.arc(dx,dy,5,0,7); g.fill();
+      g.strokeStyle=se.c; g.lineWidth=2.4; g.beginPath(); g.arc(dx,dy,5,0,7); g.stroke();
+    }
+    if(se.lab){var lx=X(p[p.length-1][0]),ly=Y(box,p[p.length-1][1],ymin,ymax);txt(g,se.lab,lx-4,ly-14+(se.labDy||0),10.5,se.c,"right",700);}
+  }
+}
+function legend(g,items,x,y){
+  for(var i=0;i<items.length;i++){
+    g.fillStyle=items[i].c; g.fillRect(x,y-4+i*16,12,3);
+    txt(g,items[i].t,x+18,y-2+i*16,10.5,INK2);
+  }
+}
+
+/* ---------- radio wiring ---------- */
+var SEL={g1:"normal",g2:"none",g3:"normal",g4:"tagged",g5:"normal"};
+var ONCHANGE={};
+Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(o){
+  o.addEventListener("click",function(){
+    var gp=o.dataset.g;
+    Array.prototype.forEach.call(document.querySelectorAll('.opt[data-g="'+gp+'"]'),function(x){x.classList.remove("on")});
+    o.classList.add("on"); o.querySelector("input").checked=true;
+    SEL[gp]=o.dataset.v;
+    if(ONCHANGE[gp]) ONCHANGE[gp]();
+  });
+});
+
+/* ---------- four tests ---------- */
+var LIT={};
+function light(k){ if(LIT[k])return; LIT[k]=1;
+  var e=document.querySelector('.test[data-k="'+k+'"]'); if(e) e.classList.add("lit"); }
+
+/* ---------- animation driver ---------- */
+function run(dur,onF,onDone){
+  var t0=null,id;
+  function step(ts){ if(t0===null)t0=ts; var t=clamp((ts-t0)/dur,0,1);
+    onF(t); if(t<1) id=requestAnimationFrame(step); else if(onDone) onDone(); }
+  id=requestAnimationFrame(step);
+  return function(){cancelAnimationFrame(id)};
+}
+function busy(btn,on){ btn.disabled=on; btn.textContent=on?"Running…":btn.dataset.lab; }
+
+/* ================= 1 · HENNEBERGER ================= */
+(function(){
+  var D={normal:{fin:1.55,pk:.42,lab:"left alone"},
+         clamp:{fin:1.03,pk:.45,lab:"calcium clamped"},
+         rescue:{fin:1.63,pk:.50,lab:"clamped + D-serine"}};
+  var BAR={normal:1.60,clamp:1.10,rescue:1.67};
+  var V={normal:'<b>The synapse strengthens.</b> Stimulation leaves it about 1.6&times; stronger half an hour later. This is ordinary LTP, and patching the astrocyte did not disturb it.',
+         clamp:'<b>Nothing lasts.</b> There is still a brief rise right after the stimulus &mdash; the neurons fired perfectly well &mdash; but within ten minutes the synapse is back to baseline. One astrocyte, held still, and the lasting change never happens.',
+         rescue:'<b>It comes back.</b> Calcium is still clamped, yet supplying D-serine from outside restores strengthening to full size. The astrocyte was not damaged by the clamp &mdash; it was just unable to deliver this one molecule.'};
+  var R={normal:"", clamp:"", rescue:"<b>RULES OUT</b> &mdash; that the clamp simply broke the cell. A broken astrocyte would not recover the moment you hand it the missing molecule."};
+  var pg=$("particles"),glow=$("caGlow"),stat=$("s1stat"),btn=$("s1run");
+  btn.dataset.lab=btn.textContent;
+  var shown=null,stop=null;
+
+  function parts(k){
+    var a=[],i;
+    for(i=0;i<8;i++) a.push({t0:.06+i*.016,d:.13,x0:450+i*6,y0:198,x1:446+i*6,y1:228,r:3.4,f:"#f0892f"});
+    if(k!=="clamp"){
+      var ox=(k==="rescue")?250:424, oy=(k==="rescue")?300:218;
+      for(i=0;i<6;i++) a.push({t0:.46+i*.026,d:(k==="rescue"?.26:.15),x0:ox,y0:oy+i*5,x1:462+i*3,y1:234,r:3.8,f:"#ff5fa2"});
+    }
+    return a;
+  }
+  function draw(t,k){
+    while(pg.firstChild) pg.removeChild(pg.firstChild);
+    var ps=parts(k),i;
+    for(i=0;i<ps.length;i++){
+      var p=ps[i],u=(t-p.t0)/p.d; if(u<0||u>1.12) continue;
+      var uu=clamp(u,0,1),c=document.createElementNS(NS,"circle");
+      c.setAttribute("cx",lerp(p.x0,p.x1,ease(uu)).toFixed(1));
+      c.setAttribute("cy",lerp(p.y0,p.y1,ease(uu)).toFixed(1));
+      c.setAttribute("r",p.r); c.setAttribute("fill",p.f);
+      c.setAttribute("opacity",(u>1?clamp(1.12-u,0,1)/.12:1).toFixed(2));
+      pg.appendChild(c);
+    }
+    var go=0;
+    if(k!=="clamp"){ go=clamp((t-.2)/.18,0,1)*(1-clamp((t-.78)/.2,0,1)); }
+    glow.setAttribute("opacity",(go*.95).toFixed(2));
+  }
+  function trace(k,upto){
+    var d=D[k],pts=[],t;
+    for(t=-10;t<=35;t+=.5){
+      if(t>upto) break;
+      var v = t<0 ? 1 : d.fin + d.pk*Math.exp(-t/3.4);
+      v += (Math.sin(t*7.3)+Math.sin(t*2.1))*.012;
+      pts.push([t,v]);
+    }
+    return pts;
+  }
+  function charts(k,upto){
+    var g=cv("c1trace");
+    if(g){
+      var box={x:44,y:18,w:g.W-60,h:g.H-62};
+      var sx=function(v){return box.x+(v+10)/45*box.w};
+      lines(g,box,[{pts:trace(k,upto),c:k==="clamp"?"#f0892f":P[0],w:2.4}],
+        -10,35,.8,2.2,[1.0,1.5,2.0],[{v:-10,l:"-10"},{v:0,l:"0"},{v:10,l:"10"},{v:20,l:"20"},{v:30,l:"30"}],
+        "response (× baseline)","minutes");
+      var y0=Y(box,.8,.8,2.2);
+      g.strokeStyle=INK2;g.lineWidth=1.6;g.beginPath();
+      g.moveTo(sx(0),y0);g.lineTo(sx(0),y0-13);g.stroke();
+      g.fillStyle=INK2;g.beginPath();g.moveTo(sx(0),y0-19);g.lineTo(sx(0)-4,y0-11);g.lineTo(sx(0)+4,y0-11);g.fill();
+      txt(g,"stimulus",sx(0)+7,y0-16,10,INK3);
+      g.strokeStyle=LINE;g.setLineDash([3,3]);g.beginPath();
+      var yb=Y(box,1,.8,2.2);g.moveTo(box.x,yb);g.lineTo(box.x+box.w,yb);g.stroke();g.setLineDash([]);
+    }
+    var b=cv("c1bar");
+    if(b){
+      var bx={x:44,y:18,w:b.W-60,h:b.H-72};
+      var dd=[{l:["no patch"],v:1.57,c:"#46586b",ghost:1},
+              {l:["patch,","normal"],v:1.60,c:P[0],ghost:k!=="normal"},
+              {l:["calcium","clamped"],v:1.10,c:"#f0892f",ghost:k!=="clamp"},
+              {l:["clamped +","D-serine"],v:1.67,c:"#ff5fa2",ghost:k!=="rescue"}];
+      if(upto<35) for(var i=0;i<dd.length;i++) dd[i].ghost=1;
+      bars(b,bx,dd,0,2,[0,0.5,1.0,1.5,2.0],"response (× baseline)","×");
+      var yb2=Y(bx,1,0,2);
+      b.strokeStyle=LINE;b.setLineDash([3,3]);b.beginPath();b.moveTo(bx.x,yb2);b.lineTo(bx.x+bx.w,yb2);b.stroke();b.setLineDash([]);
+    }
+  }
+  function reset(){
+    if(stop)stop();stop=null;shown=null;
+    while(pg.firstChild)pg.removeChild(pg.firstChild);
+    glow.setAttribute("opacity",0); stat.textContent="ready";
+    $("s1v").innerHTML="Press run. A train of stimuli arrives at time zero; the trace records how strongly the synapse responds for the next half hour.";
+    $("s1r").innerHTML=""; charts(SEL.g1,-10); busy(btn,false);
+  }
+  btn.addEventListener("click",function(){
+    if(stop)stop(); var k=SEL.g1; busy(btn,true);
+    var ph=["glutamate released","calcium rising","D-serine crossing","recording…"];
+    stop=run(4200,function(t){
+      draw(t,k);
+      stat.textContent = t<.2?ph[0] : t<.45?(k==="clamp"?"calcium held flat":ph[1]) : t<.8?(k==="clamp"?"no D-serine":ph[2]) : ph[3];
+      charts(k,lerp(-10,35,clamp((t-.3)/.7,0,1)));
+    },function(){
+      stat.textContent="done · "+D[k].lab; shown=k; charts(k,35);
+      $("s1v").innerHTML=V[k]; $("s1r").innerHTML=R[k]; busy(btn,false);
+    });
+  });
+  $("s1rst").addEventListener("click",reset);
+  ONCHANGE.g1=function(){ if(!shown) charts(SEL.g1,-10); };
+  charts("normal",-10);
+})();
+
+/* ================= 2 · ADAMSKY ================= */
+(function(){
+  var BARD={none:{imm:14,ctx:36},learn:{imm:16,ctx:50},recall:{imm:14,ctx:38}};
+  var V={none:'<b>A normal memory.</b> One shock is enough: a day later the mouse freezes about 36% of the time in that box.',
+         learn:'<b>Better recall.</b> Driving astrocytes while the mouse learns raises freezing the next day from about 36% to 50% &mdash; without touching the neurons directly. The immediate test is unchanged, so the mouse did not simply become more frightened.',
+         recall:'<b>Nothing.</b> Same receptor, same drug, same dose &mdash; given while the mouse is remembering instead of learning. The two bars sit together.'};
+  var R={none:"",learn:"",recall:"<b>RULES OUT</b> &mdash; that the drug just makes mice jumpy. If it did, it would work at recall too. The drug did not change; the timing did."};
+  var stat=$("s2stat"),btn=$("s2run");btn.dataset.lab=btn.textContent;
+  var shown=null,stop=null;
+
+  function mouse(g,x,y,s,fr){
+    g.save();g.translate(x,y);g.scale(s,s);
+    g.fillStyle=fr?"#9fb2c4":"#c3cedb";
+    g.beginPath();g.ellipse(0,0,21,13,0,0,7);g.fill();
+    g.beginPath();g.ellipse(19,-4,10,9,0,0,7);g.fill();
+    g.fillStyle="#8d9bac";g.beginPath();g.arc(15,-12,5,0,7);g.fill();
+    g.strokeStyle="#8d9bac";g.lineWidth=2;g.beginPath();g.moveTo(-20,-1);
+    g.quadraticCurveTo(-34,-6,-33,3);g.stroke();
+    g.fillStyle="#2a3744";g.beginPath();g.arc(23,-5,1.7,0,7);g.fill();
+    if(fr){g.strokeStyle="#6ea8ff";g.lineWidth=1.6;g.globalAlpha=.8;
+      for(var i=0;i<3;i++){g.beginPath();g.arc(0,0,28+i*7,-2.5,-.7);g.stroke();}g.globalAlpha=1;}
+    g.restore();
+  }
+  function box(g,x,y,w,h,lab,shock,glow){
+    g.fillStyle="#0e161e";g.strokeStyle=glow?"#2fb39a":LINE;g.lineWidth=glow?2.2:1.4;
+    g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
+    if(glow){g.save();g.globalAlpha=.16;g.fillStyle="#2fb39a";g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.restore();}
+    g.strokeStyle="#223040";g.lineWidth=1;
+    for(var i=1;i<9;i++){g.beginPath();g.moveTo(x+i*w/9,y+h-20);g.lineTo(x+i*w/9,y+h-4);g.stroke();}
+    if(shock>0){g.save();g.globalAlpha=shock;g.fillStyle="#ffd166";
+      g.beginPath();g.roundRect(x,y+h-22,w,20,6);g.fill();g.restore();}
+    txt(g,lab,x+w/2,y-13,11,INK3,"center",600);
+  }
+  function meter(g,x,y,w,v,c,lab){
+    g.fillStyle="#1b2733";g.beginPath();g.roundRect(x,y,w,9,5);g.fill();
+    g.fillStyle=c;g.beginPath();g.roundRect(x,y,Math.max(4,w*v/100),9,5);g.fill();
+    txt(g,lab+" "+Math.round(v)+"%",x,y+24,10.5,INK2,"left",600);
+  }
+  function stage(t,k){
+    var g=cv("c2stage"); if(!g)return;
+    var d=BARD[k];
+    var sc = t<.33?0 : t<.56?1 : 2;
+    box(g,60,90,250,160,"Day 0 · training box",sc===0?clamp((t-.17)/.05,0,1)*clamp((.27-t)/.05,0,1):0,k==="learn"&&sc===0);
+    box(g,510,90,250,160,"Day 1 · same box",0,k==="recall"&&sc===2);
+    g.strokeStyle=LINE;g.lineWidth=1.4;g.setLineDash([5,5]);
+    g.beginPath();g.moveTo(320,170);g.lineTo(500,170);g.stroke();g.setLineDash([]);
+    txt(g,"24 hours",410,156,11,INK3,"center",600);
+    if(sc===1){txt(g,"…",410,186,16,INK3,"center")}
+    var fr=0,mx,my=180;
+    if(sc===0){ mx=lerp(110,260,ease(clamp(t/.3,0,1))); }
+    else if(sc===1){ mx=null; }
+    else { fr=clamp((t-.66)/.12,0,1); mx=lerp(560,690,ease(clamp((t-.56)/.12,0,1))); if(fr>0)mx=690; }
+    if(mx!==null) mouse(g,mx,my,1,fr>.5);
+    if(k==="learn"&&sc===0&&t>.1){txt(g,"astrocytes on",185,268,10.5,"#2fb39a","center",700)}
+    if(k==="recall"&&sc===2){txt(g,"astrocytes on",635,268,10.5,"#2fb39a","center",700)}
+    if(sc===2&&t>.72){
+      meter(g,510,290,250,lerp(0,d.ctx,clamp((t-.72)/.2,0,1)),P[1],"freezing");
+    }
+    if(sc===0&&t>.2&&t<.33){txt(g,"one shock",185,268,10.5,"#ffd166","center",700)}
+  }
+  function charts(k,on){
+    var g=cv("c2bar");
+    if(g){
+      var bx={x:46,y:18,w:g.W-62,h:g.H-78},d=BARD[k];
+      bars(g,bx,[
+        {l:["minutes","after","saline"],v:BARD.none.imm,c:"#46586b",ghost:1},
+        {l:["minutes","after","this run"],v:d.imm,c:k==="none"?"#46586b":P[1],ghost:!on},
+        {l:["24 h","saline"],v:BARD.none.ctx,c:"#46586b",ghost:1},
+        {l:["24 h","this run"],v:d.ctx,c:k==="none"?"#46586b":P[1],ghost:!on,star:(on&&k==="learn")?"*":""}
+      ],0,70,[0,20,40,60],"freezing (%)","%");
+    }
+    var c=cv("c2curve");
+    if(c){
+      var box2={x:46,y:18,w:c.W-62,h:c.H-74},ser=[],ks=["none","learn","recall"],cols=["#46586b",P[1],"#7b8ea3"];
+      for(var i=0;i<3;i++){
+        if(!on&&ks[i]!=="none")continue;
+        if(on&&ks[i]!==k&&ks[i]!=="none")continue;
+        var st=BARD[ks[i]].ctx,p=[];
+        for(var dd=1;dd<=66;dd+=1.5) p.push([dd, 11+(st-11)*Math.exp(-(dd-1)/46)]);
+        ser.push({pts:p,c:cols[i],dots:[[1,st]],labDy:ks[i]==="none"?26:0,lab:ks[i]==="none"?"saline":(k==="learn"?"drug at learning":"drug at recall")});
+      }
+      lines(c,box2,ser,0,66,0,70,[0,20,40,60],[{v:1,l:"1"},{v:21,l:"21"},{v:45,l:"45"},{v:66,l:"66"}],"freezing (%)","days after learning");
+    }
+  }
+  function reset(){
+    if(stop)stop();stop=null;shown=null;stat.textContent="ready";
+    $("s2v").innerHTML="Press run. The mouse goes in the box, gets one shock, waits a day, and goes back in. Freezing is how we read what it remembers.";
+    $("s2r").innerHTML="";stage(0,SEL.g2);charts(SEL.g2,false);busy(btn,false);
+  }
+  btn.addEventListener("click",function(){
+    if(stop)stop();var k=SEL.g2;busy(btn,true);
+    stop=run(6000,function(t){
+      stage(t,k);
+      stat.textContent = t<.33?"day 0 · one shock" : t<.56?"24 hours pass" : "day 1 · back in the box";
+      charts(k,t>.75);
+    },function(){
+      stat.textContent="done";shown=k;stage(1,k);charts(k,true);
+      $("s2v").innerHTML=V[k];$("s2r").innerHTML=R[k];busy(btn,false);
+    });
+  });
+  $("s2rst").addEventListener("click",reset);
+  ONCHANGE.g2=function(){if(!shown){stage(0,SEL.g2);charts(SEL.g2,false);}};
+  stage(0,"none");charts("none",false);
+})();
+
+/* ================= 3 · KOL ================= */
+(function(){
+  var CURVE={normal:[[1,30],[21,24],[66,22]],gi:[[1,30],[21,12],[66,8]]};
+  var ACC={normal:15.6,gi:4.6},NAC={normal:11.5,gi:11.5};
+  var V={normal:'<b>The memory holds.</b> Freezing is about 30% the next day and is still in the low twenties nine weeks later. Learning recruited the route from the hippocampus to the cortex, and that route is what carries a memory this old.',
+         gi:'<b>Fine on day 1, gone by week three.</b> Turning astrocytes down for half an hour during learning leaves the next-day memory completely intact &mdash; and then the memory falls apart over the following weeks. The route to cortex was never properly recruited.'};
+  var R={normal:"",gi:"<b>RULES OUT</b> &mdash; slow damage, and a general effect on the hippocampus. The drug was gone within the hour, day 1 was normal, and the neighbouring route to the accumbens was recruited as usual."};
+  var stat=$("s3stat"),btn=$("s3run");btn.dataset.lab=btn.textContent;
+  var shown=null,stop=null;
+
+  function node(g,x,y,r,lab,sub,col,fill){
+    g.fillStyle="#0e161e";g.strokeStyle=col;g.lineWidth=2;
+    g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+    if(fill>0){g.save();g.globalAlpha=.3*fill;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore();}
+    txt(g,lab,x,y-4,13,INK,"center",700);
+    txt(g,sub,x,y+12,10,INK3,"center");
+  }
+  function stage(t,k){
+    var g=cv("c3stage");if(!g)return;
+    var strength=(k==="gi")?.22:1, lit=clamp((t-.25)/.45,0,1);
+    var CURV=[[216,218,380,218,470,105,644,105],[216,218,380,218,470,330,644,330]];
+    function bez(c,u){var m=1-u,a=m*m*m,b=3*m*m*u,d=3*m*u*u,e=u*u*u;
+      return [a*c[0]+b*c[2]+d*c[4]+e*c[6], a*c[1]+b*c[3]+d*c[5]+e*c[7]];}
+    g.lineWidth=1.6;
+    for(var ci=0;ci<2;ci++){
+      var c=CURV[ci];
+      g.strokeStyle=(ci===0&&k==="gi"&&t>.2)?"#2a3a4a":LINE;
+      g.beginPath();g.moveTo(c[0],c[1]);g.bezierCurveTo(c[2],c[3],c[4],c[5],c[6],c[7]);g.stroke();
+    }
+    if(t>=.18&&t<=.88){
+      for(var i=0;i<20;i++){
+        var top=i%2===0, u=((t*1.7)+(i/20))%1;
+        if(top&&k==="gi"&&(i%6)!==0) continue;
+        var pt=bez(CURV[top?0:1],u);
+        g.fillStyle=top?P[2]:"#7b8ea3";
+        g.globalAlpha=.9*Math.sin(Math.PI*u);
+        g.beginPath();g.arc(pt[0],pt[1],3.4,0,7);g.fill();g.globalAlpha=1;
+      }
+    }
+    node(g,160,218,56,"CA1","hippocampus","#8b7cf6",clamp((t-.05)/.15,0,1));
+    node(g,700,105,56,"ACC","cortex",P[2],lit*(k==="gi"?.18:1));
+    node(g,700,330,56,"NAc","accumbens","#7b8ea3",lit);
+    txt(g,"route that carries old memories",700,178,10.5,INK3,"center");
+    txt(g,"control route",700,403,10.5,INK3,"center");
+    if(k==="gi"&&t>.2){
+      g.strokeStyle="#ff6b6b";g.lineWidth=2.4;
+      g.beginPath();g.moveTo(400,172);g.lineTo(424,196);g.moveTo(424,172);g.lineTo(400,196);g.stroke();
+      txt(g,"astrocytes turned down",412,215,10.5,"#ff6b6b","center",700);
+    }
+    if(t>.72){
+      var a=clamp((t-.72)/.2,0,1);
+      g.globalAlpha=a;
+      txt(g,Math.round(lerp(0,ACC[k],a))+"% of this route active",700,45,11,P[2],"center",700);
+      txt(g,Math.round(lerp(0,NAC[k],a))+"% of this route active",700,270,11,INK2,"center",700);
+      g.globalAlpha=1;
+    }
+  }
+  function charts(k,on){
+    var c=cv("c3curve");
+    if(c){
+      var box={x:46,y:18,w:c.W-62,h:c.H-74},ser=[];
+      function mk(key,col,lab){
+        var pts=[],m=CURVE[key];
+        for(var d=1;d<=66;d+=1){
+          var v;
+          if(d<=21) v=lerp(m[0][1],m[1][1],Math.pow((d-1)/20,key==="gi"?.65:1));
+          else v=lerp(m[1][1],m[2][1],(d-21)/45);
+          pts.push([d,v]);
+        }
+        ser.push({pts:pts,c:col,dots:m,lab:lab});
+      }
+      mk("normal","#46586b","normal");
+      if(on&&k==="gi") mk("gi",P[2],"turned down");
+      lines(c,box,ser,0,66,0,40,[0,10,20,30,40],[{v:1,l:"day 1"},{v:21,l:"21"},{v:45,l:"45"},{v:66,l:"66"}],"freezing (%)","days after learning");
+      if(on&&k==="gi"){
+        var X=function(v){return box.x+v/66*box.w};
+        txt(g0(c),"",0,0,1);
+        c.strokeStyle=LINE;c.setLineDash([3,3]);
+        c.beginPath();c.moveTo(X(1),box.y);c.lineTo(X(1),box.y+box.h);c.stroke();c.setLineDash([]);
+        txt(c,"identical here",X(1)+8,box.y+14,10.5,INK3,"left",600);
+      }
+    }
+    var b=cv("c3bar");
+    if(b){
+      var bx={x:46,y:18,w:b.W-62,h:b.H-78};
+      bars(b,bx,[
+        {l:["to cortex","normal"],v:ACC.normal,c:P[2],ghost:on&&k==="gi"},
+        {l:["to cortex","turned down"],v:ACC.gi,c:P[2],ghost:!(on&&k==="gi"),star:(on&&k==="gi")?"*":""},
+        {l:["to accumbens","normal"],v:NAC.normal,c:"#7b8ea3",ghost:on&&k==="gi"},
+        {l:["to accumbens","turned down"],v:NAC.gi,c:"#7b8ea3",ghost:!(on&&k==="gi")}
+      ],0,20,[0,5,10,15,20],"neurons active (%)","%");
+    }
+  }
+  function g0(x){return x}
+  function reset(){
+    if(stop)stop();stop=null;shown=null;stat.textContent="ready";
+    $("s3v").innerHTML="Press run. The animation shows which neurons downstream of CA1 switch on while the mouse learns &mdash; the route to cortex, and the route to accumbens.";
+    $("s3r").innerHTML="";stage(0,SEL.g3);charts(SEL.g3,false);busy(btn,false);
+  }
+  btn.addEventListener("click",function(){
+    if(stop)stop();var k=SEL.g3;busy(btn,true);
+    stop=run(6000,function(t){
+      stage(t,k);
+      stat.textContent=t<.2?"learning":t<.72?"signals leaving CA1":"counting what was recruited";
+      charts(k,t>.75);
+    },function(){
+      stat.textContent="done";shown=k;stage(.98,k);charts(k,true);
+      $("s3v").innerHTML=V[k];$("s3r").innerHTML=R[k];
+      if(k==="gi")light("t2");
+      busy(btn,false);
+    });
+  });
+  $("s3rst").addEventListener("click",reset);
+  ONCHANGE.g3=function(){if(!shown){stage(0,SEL.g3);charts(SEL.g3,false);}};
+  stage(0,"normal");charts("normal",false);
+})();
+
+/* ================= 4 · WILLIAMSON ================= */
+(function(){
+  var FR={tagged:41,random:13,nodrug:13};
+  var V={tagged:'<b>The mouse freezes in a box where nothing ever happened.</b> Freezing jumps from about 12% to 41%. Switching on the astrocytes that were busy during learning, three days later and in a different room, brought the memory back by itself.',
+         random:'<b>Nothing happens.</b> Same number of astrocytes, same drug, same box &mdash; but chosen without reference to what the mouse learned. Freezing stays at baseline.',
+         nodrug:'<b>Nothing happens.</b> The right astrocytes are carrying the switch, but the switch was never thrown. This rules out the virus or the marking doing anything on its own.'};
+  var R={tagged:"",random:"<b>RULES OUT</b> &mdash; that any astrocyte will do. It has to be this particular set.",nodrug:""};
+  var stat=$("s4stat"),btn=$("s4run");btn.dataset.lab=btn.textContent;
+  var shown=null,stop=null,TAG=[2,7,9,14,21,26,33];
+  var RND=[1,5,12,18,24,29,36];
+
+  function cells(g,x,y,cols,rows,sz,gap,set,act,col){
+    for(var i=0;i<cols*rows;i++){
+      var cx=x+(i%cols)*(sz+gap),cy=y+Math.floor(i/cols)*(sz+gap);
+      var inset=set.indexOf(i)>=0;
+      g.strokeStyle=inset?col:"#2a3a4a";g.lineWidth=inset?1.8:1;
+      g.fillStyle=inset&&act?col:"#131d26";
+      g.beginPath();g.roundRect(cx,cy,sz,sz,3);g.fill();g.stroke();
+    }
+  }
+  function mouse2(g,x,y,fr){
+    g.save();g.translate(x,y);
+    g.fillStyle=fr?"#9fb2c4":"#c3cedb";
+    g.beginPath();g.ellipse(0,0,17,11,0,0,7);g.fill();
+    g.beginPath();g.ellipse(15,-3,8,7,0,0,7);g.fill();
+    g.fillStyle="#8d9bac";g.beginPath();g.arc(12,-10,4,0,7);g.fill();
+    g.fillStyle="#2a3744";g.beginPath();g.arc(18,-4,1.5,0,7);g.fill();
+    if(fr){g.strokeStyle=P[3];g.lineWidth=1.6;g.globalAlpha=.85;
+      for(var i=0;i<3;i++){g.beginPath();g.arc(0,0,24+i*6,-2.5,-.7);g.stroke();}g.globalAlpha=1;}
+    g.restore();
+  }
+  function stage(t,k){
+    var g=cv("c4stage");if(!g)return;
+    var set=(k==="random")?RND:TAG;
+    var sc=t<.3?0:t<.48?1:2;
+    g.fillStyle="#0e161e";g.strokeStyle=LINE;g.lineWidth=1.4;
+    g.beginPath();g.roundRect(40,70,220,150,10);g.fill();g.stroke();
+    txt(g,"Day 0 · box A",150,57,11,INK3,"center",600);
+    if(sc===0){
+      if(t>.12&&t<.24){g.save();g.globalAlpha=.5;g.fillStyle="#ffd166";
+        g.beginPath();g.roundRect(40,200,220,18,6);g.fill();g.restore();}
+      mouse2(g,lerp(80,215,ease(clamp(t/.28,0,1))),150,false);
+    } else { txt(g,"marked",150,150,12,P[3],"center",700); }
+    txt(g,k==="random"?"cells picked at random":"astrocytes active now get marked",150,238,10,INK3,"center");
+
+    g.strokeStyle=LINE;g.setLineDash([5,5]);g.beginPath();g.moveTo(272,145);g.lineTo(316,145);g.stroke();g.setLineDash([]);
+    txt(g,"3 days",294,128,10.5,INK3,"center",600);
+
+    cells(g,332,96,7,5,19,7,set,sc===2&&t>.62&&k!=="nodrug",P[3]);
+    txt(g,"astrocytes",410,80,10.5,INK3,"center",600);
+    txt(g,(k==="nodrug"&&sc===2)?"carrying the switch, not switched on":(sc===2&&t>.62?"switched on":"waiting"),410,232,10,sc===2&&t>.62&&k!=="nodrug"?P[3]:INK3,"center");
+
+    g.strokeStyle=LINE;g.setLineDash([5,5]);g.beginPath();g.moveTo(512,145);g.lineTo(548,145);g.stroke();g.setLineDash([]);
+
+    g.fillStyle="#0e161e";g.strokeStyle=LINE;g.lineWidth=1.4;
+    g.beginPath();g.roundRect(564,70,216,150,10);g.fill();g.stroke();
+    g.strokeStyle="#223040";g.lineWidth=1;
+    for(var i=1;i<7;i++){g.beginPath();g.arc(564+i*31,196,7,0,Math.PI,true);g.stroke();}
+    txt(g,"Day 3 · box B · safe",672,57,11,INK3,"center",600);
+    if(sc===2){
+      var fr=(k==="tagged")&&t>.72;
+      mouse2(g,lerp(600,700,ease(clamp((t-.5)/.14,0,1))),150,fr);
+      if(t>.78){
+        var a=clamp((t-.78)/.16,0,1),v=lerp(0,FR[k],a);
+        g.fillStyle="#1b2733";g.beginPath();g.roundRect(564,246,216,9,5);g.fill();
+        g.fillStyle=k==="tagged"?P[3]:"#46586b";g.beginPath();g.roundRect(564,246,Math.max(4,216*v/100),9,5);g.fill();
+        txt(g,"freezing "+Math.round(v)+"%",672,270,10.5,INK2,"center",600);
+      }
+    }
+    txt(g,"different floor, no shock ever",672,232,10,INK3,"center");
+  }
+  function charts(k,on){
+    var g=cv("c4bar");
+    if(g){
+      var bx={x:46,y:18,w:g.W-62,h:g.H-82};
+      var last=(k==="random")?{l:["random","cells","+ drug"],v:13,c:"#46586b"}
+                             :{l:["marked","cells","+ drug"],v:41,c:P[3],star:on?"**":""};
+      bars(g,bx,[
+        {l:["control","virus","+ saline"],v:12,c:"#46586b",ghost:1},
+        {l:["control","virus","+ drug"],v:11,c:"#46586b",ghost:1},
+        {l:["marked","cells","+ saline"],v:13,c:"#46586b",ghost:!(on&&k==="nodrug")},
+        {l:last.l,v:last.v,c:last.c,star:last.star,ghost:!(on&&k!=="nodrug")}
+      ],0,55,[0,15,30,45],"freezing in box B (%)","%");
+    }
+    var c=cv("c4grid");
+    if(c){
+      var set=(k==="random")?RND:TAG,act=on&&k!=="nodrug";
+      var sz=34,gap=9,cols=8,rows=5,x0=(c.W-(cols*sz+(cols-1)*gap))/2,y0=24;
+      cells(c,x0,y0,cols,rows,sz,gap,set,act,P[3]);
+      txt(c,set.length+" of 40 cells carry the switch",c.W/2,y0+rows*(sz+gap)+16,11,INK3,"center",600);
+      txt(c,act?"and they are firing now":"idle",c.W/2,y0+rows*(sz+gap)+36,11,act?P[3]:INK3,"center",600);
+    }
+  }
+  function reset(){
+    if(stop)stop();stop=null;shown=null;stat.textContent="ready";
+    $("s4v").innerHTML="Press run. Box B is a different room &mdash; different floor, different smell, no shock has ever happened here. If the mouse freezes, something brought the other memory back.";
+    $("s4r").innerHTML="";stage(0,SEL.g4);charts(SEL.g4,false);busy(btn,false);
+  }
+  btn.addEventListener("click",function(){
+    if(stop)stop();var k=SEL.g4;busy(btn,true);
+    stop=run(6600,function(t){
+      stage(t,k);
+      stat.textContent=t<.3?"day 0 · marking":t<.48?"three days pass":t<.72?"into box B":"switching the cells on";
+      charts(k,t>.8);
+    },function(){
+      stat.textContent="done";shown=k;stage(1,k);charts(k,true);
+      $("s4v").innerHTML=V[k];$("s4r").innerHTML=R[k];
+      if(k==="tagged"){light("t1");light("t3");}
+      busy(btn,false);
+    });
+  });
+  $("s4rst").addEventListener("click",reset);
+  ONCHANGE.g4=function(){if(!shown){stage(0,SEL.g4);charts(SEL.g4,false);}};
+  stage(0,"tagged");charts("tagged",false);
+})();
+
+/* ================= 5 · DEWA ================= */
+(function(){
+  var PAIR={normal:{a:88,b:86,sig:"n.s."},break_:{a:88,b:70,sig:"**"},boost:{a:92,b:90,sig:"n.s."}};
+  var SAFE={normal:12,break_:11,boost:30};
+  var KEY={normal:"normal",break:"break_",boost:"boost"};
+  var V={normal:'<b>Both tests look the same.</b> The mouse remembers, remembers again, and the second test is no different from the first. That is what a stable memory looks like.',
+         break:'<b>The first recall is normal. The second one drops.</b> Breaking these astrocytes does not stop the mouse remembering &mdash; it stops the memory surviving the act of remembering. Freezing falls from about 88% to 70% on the second test.',
+         boost:'<b>Strong, but smeared.</b> Extra receptors keep the memory at full strength &mdash; and the mouse now also freezes in the safe box, at about 30%. The fear has spread to a place where nothing ever happened.'};
+  var R={normal:"",
+         break:"<b>RULES OUT</b> &mdash; a role in forming the memory. If these cells built it, the first recall would already have failed.",
+         boost:"<b>SHOWS</b> &mdash; this is not a volume knob. Push it up and you keep more fear but lose track of where it belongs."};
+  var stat=$("s5stat"),btn=$("s5run");btn.dataset.lab=btn.textContent;
+  var shown=null,stop=null;
+
+  function mouse3(g,x,y,fr,col){
+    g.save();g.translate(x,y);
+    g.fillStyle=fr?"#9fb2c4":"#c3cedb";
+    g.beginPath();g.ellipse(0,0,15,10,0,0,7);g.fill();
+    g.beginPath();g.ellipse(13,-3,7,6,0,0,7);g.fill();
+    g.fillStyle="#8d9bac";g.beginPath();g.arc(11,-9,3.5,0,7);g.fill();
+    g.fillStyle="#2a3744";g.beginPath();g.arc(16,-4,1.4,0,7);g.fill();
+    if(fr){g.strokeStyle=col;g.lineWidth=1.5;g.globalAlpha=.85;
+      for(var i=0;i<3;i++){g.beginPath();g.arc(0,0,21+i*6,-2.5,-.7);g.stroke();}g.globalAlpha=1;}
+    g.restore();
+  }
+  function pane(g,x,y,w,h,lab,safe,val,show,col){
+    g.fillStyle="#0e161e";g.strokeStyle=LINE;g.lineWidth=1.4;
+    g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
+    if(safe){g.strokeStyle="#223040";g.lineWidth=1;
+      for(var i=1;i<5;i++){g.beginPath();g.arc(x+i*w/5,y+h-16,6,0,Math.PI,true);g.stroke();}}
+    else{g.strokeStyle="#223040";g.lineWidth=1;
+      for(var j=1;j<6;j++){g.beginPath();g.moveTo(x+j*w/6,y+h-20);g.lineTo(x+j*w/6,y+h-4);g.stroke();}}
+    txt(g,lab,x+w/2,y-13,11,INK3,"center",600);
+    if(show){
+      mouse3(g,x+w/2+18,y+h/2-6,val>35,col);
+      g.fillStyle="#1b2733";g.beginPath();g.roundRect(x,y+h+12,w,9,5);g.fill();
+      g.fillStyle=col;g.beginPath();g.roundRect(x,y+h+12,Math.max(4,w*val/100),9,5);g.fill();
+      txt(g,Math.round(val)+"%",x+w/2,y+h+36,11,INK2,"center",700);
+    }
+  }
+  function stage(t,k){
+    var g=cv("c5stage");if(!g)return;
+    var kk=KEY[k],p=PAIR[kk],col=P[4];
+    var s1=clamp((t-.10)/.14,0,1),s2=clamp((t-.42)/.14,0,1),s3=clamp((t-.74)/.14,0,1);
+    pane(g,46,86,200,150,"1st recall · training box",false,lerp(0,p.a,s1),t>.10,col);
+    pane(g,300,86,200,150,"2nd recall · training box",false,lerp(0,p.b,s2),t>.42,col);
+    pane(g,554,86,200,150,"safe box · never shocked",true,lerp(0,SAFE[kk],s3),t>.74,k==="boost"?"#ff6b6b":"#46586b");
+    if(k==="break"&&t>.3){
+      g.strokeStyle="#ff6b6b";g.lineWidth=2.2;
+      g.beginPath();g.moveTo(262,150);g.lineTo(282,170);g.moveTo(282,150);g.lineTo(262,170);g.stroke();
+      txt(g,"signalling",272,192,9.5,"#ff6b6b","center",700);
+      txt(g,"broken",272,204,9.5,"#ff6b6b","center",700);
+    }
+    if(k==="boost"&&t>.1){ txt(g,"extra β1 receptors on amygdala astrocytes",400,56,10.5,"#ff7aa8","center",700); }
+    if(t>.86&&k==="break"){
+      var d=Math.round(p.a-p.b);
+      txt(g,"−"+d+" points on the second test",400,286,11.5,"#ff6b6b","center",700);
+    }
+    if(t>.86&&k==="boost"){ txt(g,"fear where none belongs",654,286,11.5,"#ff6b6b","center",700); }
+  }
+  function charts(k,on){
+    var kk=KEY[k],p=PAIR[kk];
+    var g=cv("c5pair");
+    if(g){
+      var box={x:52,y:22,w:g.W-78,h:g.H-62};
+      frame(g,box,50,100,[50,60,70,80,90,100],"freezing (%)");
+      var xA=box.x+box.w*.3,xB=box.x+box.w*.72,i;
+      txt(g,"1st",xA,box.y+box.h+15,11,INK3,"center",600);
+      txt(g,"2nd",xB,box.y+box.h+15,11,INK3,"center",600);
+      var ctrl=[[90,89],[86,85],[92,90],[84,84],[88,87]];
+      for(i=0;i<ctrl.length;i++){
+        g.strokeStyle="#46586b";g.lineWidth=1.3;g.globalAlpha=on&&k!=="normal"?.5:.8;
+        g.beginPath();g.moveTo(xA,Y(box,ctrl[i][0],50,100));g.lineTo(xB,Y(box,ctrl[i][1],50,100));g.stroke();
+        g.globalAlpha=1;
+      }
+      if(on&&k!=="normal"){
+        var sp=k==="break"?[[90,70],[86,68],[92,74],[83,66],[88,71]]:[[93,91],[90,89],[95,92],[88,88],[92,90]];
+        for(i=0;i<sp.length;i++){
+          g.strokeStyle=P[4];g.lineWidth=1.8;
+          g.beginPath();g.moveTo(xA,Y(box,sp[i][0],50,100));g.lineTo(xB,Y(box,sp[i][1],50,100));g.stroke();
+          g.fillStyle=P[4];
+          g.beginPath();g.arc(xA,Y(box,sp[i][0],50,100),3,0,7);g.fill();
+          g.beginPath();g.arc(xB,Y(box,sp[i][1],50,100),3,0,7);g.fill();
+        }
+        txt(g,p.sig,xB+16,Y(box,p.b,50,100),13,p.sig==="**"?"#ff6b6b":INK3,"left",700);
+      }
+      legend(g,on&&k!=="normal"?[{c:"#46586b",t:"control"},{c:P[4],t:k==="break"?"signalling broken":"extra receptors"}]:[{c:"#46586b",t:"control"}],box.x+6,box.y+12);
+    }
+    var c=cv("c5sp");
+    if(c){
+      var bx={x:46,y:18,w:c.W-62,h:c.H-82};
+      bars(c,bx,[
+        {l:["kept at","2nd test","control"],v:PAIR.normal.b,c:"#46586b",ghost:on&&k!=="normal"},
+        {l:["kept at","2nd test","this run"],v:p.b,c:P[4],ghost:!on},
+        {l:["leaked into","safe box","control"],v:SAFE.normal,c:"#46586b",ghost:on&&k!=="normal"},
+        {l:["leaked into","safe box","this run"],v:SAFE[kk],c:k==="boost"?"#ff6b6b":P[4],ghost:!on,star:(on&&k==="boost")?"*":""}
+      ],0,100,[0,25,50,75,100],"freezing (%)","%");
+    }
+  }
+  function reset(){
+    if(stop)stop();stop=null;shown=null;stat.textContent="ready";
+    $("s5v").innerHTML="Press run. The mouse is tested in the training box twice, then placed in a safe box it has no reason to fear.";
+    $("s5r").innerHTML="";stage(0,SEL.g5);charts(SEL.g5,false);busy(btn,false);
+  }
+  btn.addEventListener("click",function(){
+    if(stop)stop();var k=SEL.g5;busy(btn,true);
+    stop=run(7000,function(t){
+      stage(t,k);
+      stat.textContent=t<.4?"first recall":t<.72?"second recall":"safe box";
+      charts(k,t>.8);
+    },function(){
+      stat.textContent="done";shown=k;stage(1,k);charts(k,true);
+      $("s5v").innerHTML=V[k];$("s5r").innerHTML=R[k];
+      if(k!=="normal")light("t4");
+      busy(btn,false);
+    });
+  });
+  $("s5rst").addEventListener("click",reset);
+  ONCHANGE.g5=function(){if(!shown){stage(0,SEL.g5);charts(SEL.g5,false);}};
+  stage(0,"normal");charts("normal",false);
+})();
+
+})();
+</script>
+</body>
+</html>
